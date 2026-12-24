@@ -1,0 +1,148 @@
+.page {
+  padding-bottom: 180rpx;
+}
+
+.steps {
+  display: flex;
+  padding: 24rpx 24rpx 0;
+}
+
+.step-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0.45;
+}
+
+.step-item--on,
+.step-item--done {
+  opacity: 1;
+}
+
+.step-dot {
+  width: 48rpx;
+  height: 48rpx;
+  line-height: 48rpx;
+  text-align: center;
+  border-radius: 50%;
+  background: #dfe3ec;
+  color: #5b6274;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.step-item--on .step-dot {
+  background: #2f6bff;
+  color: #fff;
+}
+
+.step-item--done .step-dot {
+  background: #cfe0ff;
+  color: #2f6bff;
+}
+
+.step-name {
+  font-size: 22rpx;
+  margin-top: 8rpx;
+  color: #5b6274;
+}
+
+.copy-bar {
+  margin: 24rpx 24rpx 0;
+}
+
+.copy-bar .muted {
+  margin-top: 10rpx;
+}
+
+.btn-mini {
+  height: 72rpx;
+  line-height: 70rpx;
+  font-size: 26rpx;
+  background: #fff;
+  color: #2f6bff;
+  border: 1rpx solid #2f6bff;
+  border-radius: 14rpx;
+}
+
+.group-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.group-title-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.group-arrow {
+  font-size: 24rpx;
+  color: #2f6bff;
+  flex-shrink: 0;
+  margin-left: 16rpx;
+}
+
+.picker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 28rpx;
+  padding-bottom: 12rpx;
+  border-bottom: 1rpx solid #f0f2f6;
+}
+
+.picker-label {
+  font-size: 26rpx;
+  color: #4a5163;
+}
+
+.picker-value {
+  font-size: 28rpx;
+  color: #1f2430;
+}
+
+.picker-value::after {
+  content: ' ›';
+  color: #9aa0b0;
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 28rpx;
+}
+
+.env-item {
+  margin-top: 24rpx;
+}
+
+.env-value {
+  font-size: 24rpx;
+  color: #2f6bff;
+  font-weight: 600;
+}
+
+.field-error {
+  font-size: 22rpx;
+  color: #e5484d;
+  margin-top: 8rpx;
+}
+
+.footer-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  padding: 20rpx 24rpx calc(20rpx + env(safe-area-inset-bottom));
+  background: #fff;
+  box-shadow: 0 -2rpx 16rpx rgba(31, 36, 48, 0.06);
+}
+
+.footer-bar button {
+  flex: 1;
+  margin: 0 8rpx;
+}

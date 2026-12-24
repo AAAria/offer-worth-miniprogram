@@ -1,0 +1,244 @@
+.page {
+  padding-bottom: 60rpx;
+}
+
+.loading {
+  text-align: center;
+  padding: 160rpx 0;
+  color: #8a90a0;
+}
+
+.conclusion-headline {
+  font-size: 38rpx;
+  font-weight: 700;
+}
+
+.conclusion-detail {
+  font-size: 26rpx;
+  color: #5b6274;
+  margin-top: 12rpx;
+}
+
+.totals {
+  display: flex;
+  align-items: center;
+  margin-top: 28rpx;
+}
+
+.total {
+  flex: 1;
+  min-width: 0;
+  padding: 20rpx;
+  border-radius: 16rpx;
+  background: #f6f7fa;
+  text-align: center;
+}
+
+.total--win {
+  background: #eef4ff;
+  box-shadow: inset 0 0 0 2rpx #2f6bff;
+}
+
+.total--b.total--win {
+  background: #fff4ec;
+  box-shadow: inset 0 0 0 2rpx #ff8a3d;
+}
+
+.total-name {
+  font-size: 24rpx;
+  color: #5b6274;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.total-score {
+  font-size: 48rpx;
+  font-weight: 700;
+  margin-top: 6rpx;
+}
+
+.total--a .total-score {
+  color: #2f6bff;
+}
+
+.total--b .total-score {
+  color: #ff8a3d;
+}
+
+.total-vs {
+  width: 80rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: #9aa0b0;
+  flex-shrink: 0;
+}
+
+.table {
+  margin-top: 16rpx;
+}
+
+.tr {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #f0f2f6;
+}
+
+.tr--head {
+  border-bottom: 2rpx solid #e6e9f0;
+  font-size: 22rpx;
+  color: #9aa0b0;
+}
+
+.tr-group {
+  font-size: 22rpx;
+  color: #8a90a0;
+  background: #f6f7fa;
+  padding: 10rpx 16rpx;
+  border-radius: 8rpx;
+  margin-top: 16rpx;
+}
+
+.td {
+  font-size: 24rpx;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.td--label {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  color: #4a5163;
+}
+
+.td--a,
+.td--b {
+  width: 170rpx;
+}
+
+.td--diff {
+  width: 150rpx;
+  color: #8a90a0;
+}
+
+.td--win-a {
+  color: #2f6bff;
+  font-weight: 700;
+}
+
+.td--win-b {
+  color: #ff8a3d;
+  font-weight: 700;
+}
+
+.driver {
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f0f2f6;
+}
+
+.driver-label {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.driver-share {
+  font-size: 24rpx;
+  color: #2f6bff;
+  font-weight: 600;
+}
+
+.driver-desc {
+  font-size: 24rpx;
+  color: #5b6274;
+  margin-top: 8rpx;
+}
+
+.flip {
+  margin-top: 20rpx;
+  padding: 16rpx 20rpx;
+  background: #fff8e6;
+  border: 1rpx solid #ffe2a8;
+  border-radius: 12rpx;
+}
+
+.flip-tag {
+  font-size: 22rpx;
+  color: #a66b00;
+  font-weight: 600;
+  margin-right: 12rpx;
+}
+
+.flip-text {
+  font-size: 24rpx;
+  color: #a66b00;
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 20rpx;
+}
+
+.preset {
+  padding: 12rpx 24rpx;
+  margin: 0 16rpx 16rpx 0;
+  border-radius: 999rpx;
+  background: #f6f7fa;
+  color: #4a5163;
+  font-size: 24rpx;
+}
+
+.preset--on {
+  background: #2f6bff;
+  color: #fff;
+}
+
+.preset--add {
+  background: #fff;
+  border: 1rpx dashed #b0b6c4;
+  color: #5b6274;
+}
+
+.weight-item {
+  margin-top: 20rpx;
+}
+
+.weight-label {
+  font-size: 26rpx;
+  color: #4a5163;
+}
+
+.weight-percent {
+  font-size: 24rpx;
+  color: #2f6bff;
+  font-weight: 600;
+}
+
+.actions button {
+  margin-bottom: 20rpx;
+}
+
+.actions button:last-child {
+  margin-bottom: 0;
+}
+
+.policy-note {
+  font-size: 22rpx;
+  color: #9aa0b0;
+  padding: 0 48rpx;
+  line-height: 1.6;
+}
+
+/* 长图画布：保持在渲染树内但不可见，供 canvasToTempFilePath 使用 */
+.share-canvas {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 620rpx;
+  height: 900rpx;
+  opacity: 0;
+  z-index: -1;
+  pointer-events: none;
+}

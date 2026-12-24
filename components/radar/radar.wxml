@@ -1,0 +1,9 @@
+<view class="radar">
+  <canvas type="2d" id="radarCanvas" class="radar-canvas"></canvas>
+  <view class="radar-legend">
+    <view class="legend-item" wx:for="{{series}}" wx:key="name">
+      <view class="legend-dot" style="background:{{item.color}}"></view>
+      <text class="legend-name">{{item.name}}</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,208 @@
+<view class="page">
+  <view class="steps">
+    <view
+      class="step-item {{index + 1 === step ? 'step-item--on' : ''}} {{index + 1 < step ? 'step-item--done' : ''}}"
+      wx:for="{{steps}}"
+      wx:key="*this"
+    >
+      <view class="step-dot">{{index + 1}}</view>
+      <view class="step-name">{{item}}</view>
+    </view>
+  </view>
+
+  <!-- 步骤 1：我的背景 -->
+  <view class="card" wx:if="{{step === 1}}">
+    <view class="card-title">我的背景</view>
+    <view class="card-sub">只填一次。仅用于「薪资达成率」参照，不参与 6 维评分</view>
+
+    <view class="picker-row">
+      <text class="picker-label">学历</text>
+      <picker mode="selector" range="{{degrees}}" range-key="label" value="{{degreeIndex}}" bindchange="onDegreeChange">
+        <view class="picker-value">{{degrees[degreeIndex].label}}</view>
+      </picker>
+    </view>
+    <view class="field-error" wx:if="{{profileErrors.degree}}">{{profileErrors.degree}}</view>
+
+    <field
+      label="工作年限"
+      field="workYears"
+      inputType="digit"
+      unit="年"
+      value="{{profile.workYears}}"
+      error="{{profileErrors.workYears}}"
+      bind:change="onProfileChange"
+      bind:blur="onProfileBlur"
+    />
+
+    <field
+      label="背景期望年薪（税前）"
+      field="expectedGross"
+      inputType="digit"
+      unit="元/年"
+      value="{{profile.expectedGross}}"
+      hint="{{expectedHint}}"
+      error="{{profileErrors.expectedGross}}"
+      bind:change="onProfileChange"
+      bind:blur="onProfileBlur"
+    />
+  </view>
+
+  <!-- 步骤 2 / 3：Offer A / B -->
+  <block wx:else>
+    <view class="copy-bar" wx:if="{{step === 3}}">
+      <button class="btn-mini" bindtap="onCopyA">复制 Offer A 的内容</button>
+      <view class="muted">两份 offer 多数字段相似，复制后只改差异项</view>
+    </view>
+
+    <view class="warn-box" wx:if="{{warnings.length}}">
+      <view wx:for="{{warnings}}" wx:key="*this">· {{item}}</view>
+    </view>
+
+    <view class="card">
+      <view class="group-head" bindtap="toggleGroup" data-group="salary">
+        <view class="group-title-wrap">
+          <view class="card-title">薪资与税务</view>
+          <view class="card-sub">税前基本年薪请勿包含加班费</view>
+        </view>
+        <text class="group-arrow">{{openGroups.salary ? '收起' : '展开'}}</text>
+      </view>
+      <view wx:if="{{openGroups.salary}}">
+        <field
+          wx:for="{{salaryFields}}"
+          wx:key="field"
+          label="{{item.label}}"
+          field="{{item.field}}"
+          inputType="{{item.inputType}}"
+          unit="{{item.unit}}"
+          hint="{{item.hint}}"
+          placeholder="{{item.placeholder}}"
+          value="{{cur[item.field]}}"
+          error="{{curErrors[item.field]}}"
+          bind:change="onOfferChange"
+          bind:blur="onOfferBlur"
+        />
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="group-head" bindtap="toggleGroup" data-group="time">
+        <view class="group-title-wrap">
+          <view class="card-title">工时与通勤</view>
+          <view class="card-sub">加班与通勤都会拉低有效时薪</view>
+        </view>
+        <text class="group-arrow">{{openGroups.time ? '收起' : '展开'}}</text>
+      </view>
+      <view wx:if="{{openGroups.time}}">
+        <field
+          wx:for="{{timeFieldsA}}"
+          wx:key="field"
+          label="{{item.label}}"
+          field="{{item.field}}"
+          inputType="{{item.inputType}}"
+          unit="{{item.unit}}"
+          hint="{{item.hint}}"
+          value="{{cur[item.field]}}"
+          error="{{curErrors[item.field]}}"
+          bind:change="onOfferChange"
+          bind:blur="onOfferBlur"
+        />
+
+        <view class="switch-row">
+          <text class="picker-label">是否有加班费</text>
+          <switch checked="{{cur.hasOvertimePay}}" bindchange="onOvertimeSwitch" color="#2f6bff" />
+        </view>
+        <field
+          wx:if="{{cur.hasOvertimePay}}"
+          label="每小时加班费"
+          field="overtimeHourlyRate"
+          inputType="digit"
+          unit="元/时"
+          value="{{cur.overtimeHourlyRate}}"
+          error="{{curErrors.overtimeHourlyRate}}"
+          bind:change="onOfferChange"
+          bind:blur="onOfferBlur"
+        />
+
+        <field
+          wx:for="{{timeFieldsB}}"
+          wx:key="field"
+          label="{{item.label}}"
+          field="{{item.field}}"
+          inputType="{{item.inputType}}"
+          unit="{{item.unit}}"
+          hint="{{item.hint}}"
+          value="{{cur[item.field]}}"
+          error="{{curErrors[item.field]}}"
+          bind:change="onOfferChange"
+          bind:blur="onOfferBlur"
+        />
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="group-head" bindtap="toggleGroup" data-group="env">
+        <view class="group-title-wrap">
+          <view class="card-title">环境与稳定性</view>
+          <view class="card-sub">环境 4 项相乘后映射为「工作环境」得分</view>
+        </view>
+        <text class="group-arrow">{{openGroups.env ? '收起' : '展开'}}</text>
+      </view>
+      <view wx:if="{{openGroups.env}}">
+        <view class="env-item" wx:for="{{envFields}}" wx:key="key">
+          <view class="row-between">
+            <text class="picker-label">{{item.label}}</text>
+            <text class="env-value">{{envTexts[item.key]}}</text>
+          </view>
+          <slider
+            min="0.8"
+            max="1.2"
+            step="0.1"
+            value="{{cur[item.key]}}"
+            data-field="{{item.key}}"
+            bindchange="onEnvChange"
+            activeColor="#2f6bff"
+            block-size="20"
+          />
+        </view>
+
+        <view class="picker-row">
+          <text class="picker-label">单位性质</text>
+          <picker mode="selector" range="{{employerTypes}}" range-key="label" value="{{employerIndex}}" bindchange="onEmployerChange">
+            <view class="picker-value">{{employerTypes[employerIndex].label}}</view>
+          </picker>
+        </view>
+        <view class="field-error" wx:if="{{curErrors.employerType}}">{{curErrors.employerType}}</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="group-head" bindtap="toggleGroup" data-group="living">
+        <view class="group-title-wrap">
+          <view class="card-title">生活成本（可选）</view>
+          <view class="card-sub">四项全填才计入；不填则「可支配收入」维度不参与评分</view>
+        </view>
+        <text class="group-arrow">{{openGroups.living ? '收起' : '展开'}}</text>
+      </view>
+      <view wx:if="{{openGroups.living}}">
+        <field
+          wx:for="{{livingFields}}"
+          wx:key="field"
+          label="{{item.label}}"
+          field="{{item.field}}"
+          inputType="{{item.inputType}}"
+          unit="{{item.unit}}"
+          value="{{cur[item.field]}}"
+          error="{{curErrors[item.field]}}"
+          bind:change="onOfferChange"
+          bind:blur="onOfferBlur"
+        />
+      </view>
+    </view>
+  </block>
+
+  <view class="footer-bar">
+    <button class="btn-ghost" wx:if="{{step > 1}}" bindtap="onPrev">上一步</button>
+    <button class="btn-primary" wx:if="{{step < 3}}" bindtap="onNext">下一步</button>
+    <button class="btn-primary" wx:if="{{step === 3}}" bindtap="onSubmit">生成报告</button>
+  </view>
+</view>

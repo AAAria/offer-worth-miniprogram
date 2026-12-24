@@ -1,0 +1,23 @@
+<view class="page">
+  <view class="empty" wx:if="{{!list.length}}">
+    <view class="empty-title">还没有历史记录</view>
+    <view class="empty-sub">生成报告后点「保存到历史」即可在这里查看</view>
+  </view>
+
+  <view class="card item" wx:for="{{list}}" wx:key="id">
+    <view class="row-between">
+      <view class="item-title">{{item.title}}</view>
+      <view class="item-date">{{item.dateText}}</view>
+    </view>
+    <view class="item-summary {{item.winner === 'A' ? 'tag-a' : (item.winner === 'B' ? 'tag-b' : '')}}">{{item.summaryText}}</view>
+    <view class="item-actions">
+      <button class="btn-mini" bindtap="onView" data-id="{{item.id}}">查看报告</button>
+      <button class="btn-mini" bindtap="onEdit" data-id="{{item.id}}">回填编辑</button>
+      <button class="btn-mini btn-mini--danger" bindtap="onDelete" data-id="{{item.id}}">删除</button>
+    </view>
+  </view>
+
+  <view class="footer" wx:if="{{list.length}}">
+    <button class="btn-danger" bindtap="onClear">清空全部记录</button>
+  </view>
+</view>

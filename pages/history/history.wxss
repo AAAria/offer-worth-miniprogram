@@ -1,0 +1,72 @@
+.page {
+  padding-bottom: 60rpx;
+}
+
+.empty {
+  text-align: center;
+  padding: 160rpx 48rpx;
+}
+
+.empty-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #4a5163;
+}
+
+.empty-sub {
+  font-size: 24rpx;
+  color: #9aa0b0;
+  margin-top: 12rpx;
+}
+
+.item-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.item-date {
+  font-size: 22rpx;
+  color: #9aa0b0;
+  flex-shrink: 0;
+  margin-left: 16rpx;
+}
+
+.item-summary {
+  font-size: 26rpx;
+  color: #5b6274;
+  margin-top: 12rpx;
+}
+
+.item-actions {
+  display: flex;
+  margin-top: 20rpx;
+}
+
+.btn-mini {
+  flex: 1;
+  margin-right: 16rpx;
+  height: 64rpx;
+  line-height: 62rpx;
+  font-size: 24rpx;
+  background: #f6f7fa;
+  color: #4a5163;
+  border-radius: 12rpx;
+  padding: 0;
+}
+
+.btn-mini:last-child {
+  margin-right: 0;
+}
+
+.btn-mini--danger {
+  color: #e5484d;
+}
+
+.footer {
+  padding: 8rpx 48rpx;
+}

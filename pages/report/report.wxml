@@ -1,0 +1,132 @@
+<view class="page" wx:if="{{ready}}">
+  <!-- 1. 结论卡 -->
+  <view class="card conclusion">
+    <view class="conclusion-headline">{{headline}}</view>
+    <view class="conclusion-detail">{{detail}}</view>
+    <view class="totals">
+      <view class="total total--a {{winner === 'A' ? 'total--win' : ''}}">
+        <view class="total-name">{{nameA}}</view>
+        <view class="total-score">{{totalAText}}</view>
+      </view>
+      <view class="total-vs">VS</view>
+      <view class="total total--b {{winner === 'B' ? 'total--win' : ''}}">
+        <view class="total-name">{{nameB}}</view>
+        <view class="total-score">{{totalBText}}</view>
+      </view>
+    </view>
+    <view class="muted">背景期望年薪（税前）{{expectedText}} · 仅作薪资达成率参照</view>
+  </view>
+
+  <!-- 2. 对比卡片 -->
+  <view class="card">
+    <view class="card-title">六维对比</view>
+    <view class="card-sub">分数越高越好，满分 100</view>
+    <score-bar
+      wx:for="{{dims}}"
+      wx:key="key"
+      label="{{item.label}}"
+      weightText="{{item.weightText}}"
+      scoreAText="{{item.scoreAText}}"
+      scoreBText="{{item.scoreBText}}"
+      widthA="{{item.widthA}}"
+      widthB="{{item.widthB}}"
+      available="{{item.available}}"
+      better="{{item.better}}"
+    />
+  </view>
+
+  <!-- 3. 雷达图 -->
+  <view class="card">
+    <view class="card-title">雷达图</view>
+    <radar labels="{{radarLabels}}" series="{{radarSeries}}" />
+  </view>
+
+  <!-- 4. 明细表 -->
+  <view class="card">
+    <view class="card-title">明细表</view>
+    <view class="card-sub">胜出方加粗标 ✓，无胜负的科目不标记</view>
+    <view class="table">
+      <view class="tr tr--head">
+        <text class="td td--label">指标</text>
+        <text class="td td--a">A</text>
+        <text class="td td--b">B</text>
+        <text class="td td--diff">差值</text>
+      </view>
+      <block wx:for="{{rows}}" wx:key="key">
+        <view class="tr-group" wx:if="{{item.showGroup}}">{{item.group}}</view>
+        <view class="tr">
+          <text class="td td--label">{{item.label}}</text>
+          <text class="td td--a {{item.better === 'A' ? 'td--win-a' : ''}}">{{item.a}}{{item.better === 'A' ? ' ✓' : ''}}</text>
+          <text class="td td--b {{item.better === 'B' ? 'td--win-b' : ''}}">{{item.b}}{{item.better === 'B' ? ' ✓' : ''}}</text>
+          <text class="td td--diff">{{item.diff}}</text>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <!-- 5. 决定性因素 -->
+  <view class="card">
+    <view class="card-title">影响结论最大的因素</view>
+    <view class="card-sub">按「得分差 × 权重」计算贡献度</view>
+    <view class="driver" wx:for="{{drivers}}" wx:key="key">
+      <view class="row-between">
+        <text class="driver-label">{{item.label}}</text>
+        <text class="driver-share">贡献 {{item.shareText}}</text>
+      </view>
+      <view class="driver-desc">{{item.desc}}</view>
+    </view>
+    <view class="muted" wx:if="{{!drivers.length}}">两份 offer 综合分持平，没有决定性因素。</view>
+    <view class="flip" wx:for="{{flips}}" wx:key="key">
+      <text class="flip-tag">翻转提示</text>
+      <text class="flip-text">{{item.label}}：{{item.desc}}</text>
+    </view>
+  </view>
+
+  <!-- 6. 权重调节 -->
+  <view class="card">
+    <view class="card-title">权重调节</view>
+    <view class="card-sub">拖动即实时重算，权重自动归一化</view>
+    <view class="presets">
+      <view
+        class="preset {{item.active ? 'preset--on' : ''}}"
+        wx:for="{{presets}}"
+        wx:key="key"
+        bindtap="onPresetTap"
+        data-key="{{item.key}}"
+      >{{item.label}}</view>
+      <view class="preset preset--add" bindtap="onSavePreset">+ 存为预设</view>
+    </view>
+    <view class="weight-item" wx:for="{{weightList}}" wx:key="key">
+      <view class="row-between">
+        <text class="weight-label">{{item.label}}</text>
+        <text class="weight-percent">{{item.percentText}}</text>
+      </view>
+      <slider
+        min="0"
+        max="100"
+        step="5"
+        value="{{item.raw}}"
+        data-key="{{item.key}}"
+        bindchanging="onWeightChanging"
+        bindchange="onWeightChange"
+        activeColor="#2f6bff"
+        block-size="20"
+        disabled="{{!item.available}}"
+      />
+    </view>
+  </view>
+
+  <!-- 7. 操作栏 -->
+  <view class="card actions">
+    <button class="btn-primary" bindtap="onSave">{{saved ? '已保存到历史' : '保存到历史'}}</button>
+    <button class="btn-ghost" open-type="share">分享给朋友</button>
+    <button class="btn-ghost" bindtap="onSaveImage">保存长图到相册</button>
+    <button class="btn-ghost" bindtap="onEdit">重新编辑</button>
+  </view>
+
+  <view class="policy-note">{{policyNote}}</view>
+
+  <canvas type="2d" id="shareCanvas" class="share-canvas"></canvas>
+</view>
+
+<view class="loading" wx:else>正在计算…</view>
