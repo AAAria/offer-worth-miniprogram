@@ -1,7 +1,6 @@
 {
   "navigationBarTitleText": "对比报告",
   "usingComponents": {
-    "score-bar": "/components/score-bar/score-bar",
     "radar": "/components/radar/radar"
   }
 }

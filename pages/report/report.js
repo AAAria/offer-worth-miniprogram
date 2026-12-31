@@ -2,10 +2,10 @@ const app = getApp()
 const { DIMS, COLOR_A, COLOR_B, WEIGHT_PRESETS } = require('../../utils/constants')
 const { normalizeOffer, compare, buildRows, defaultWeights } = require('../../utils/calc')
 const { buildDrivers, findFlips, buildSummary } = require('../../utils/insight')
-const { formatScore, formatMoney } = require('../../utils/format')
+const { formatScore } = require('../../utils/format')
 const storage = require('../../utils/storage')
 
-const POLICY_NOTE = '个税与五险一金按 2026 年口径估算，政策可能已更新；结果仅供参考，不构成任何建议。'
+const POLICY_NOTE = '全部按税前口径计算，不含个税与社保；稳定性系数与环境评分为个人主观取值。结果仅供参考，不构成任何建议。'
 
 function getDpr() {
   try {
@@ -53,13 +53,13 @@ Page({
     dims: [],
     rows: [],
     radarLabels: [],
+    radarWeights: [],
     radarSeries: [],
     drivers: [],
     flips: [],
     presets: [],
     weightList: [],
     saved: false,
-    expectedText: '',
     policyNote: POLICY_NOTE
   },
 
@@ -70,7 +70,6 @@ Page({
       const record = storage.getRecord(options.id)
       if (record) {
         input = {
-          profile: record.profile,
           offers: record.offers,
           weights: record.weights,
           recordId: record.id
@@ -80,10 +79,13 @@ Page({
     if (!input) input = storage.getCurrent()
 
     if (!input || !Array.isArray(input.offers) || input.offers.length !== 2) {
-      wx.showToast({ title: '没有可对比的数据', icon: 'none' })
-      setTimeout(() => {
-        wx.reLaunch({ url: '/pages/index/index' })
-      }, 800)
+      this.redirectToForm('没有可对比的数据')
+      return
+    }
+    // 防御：历史记录若来自旧数据模型（无 grossMonthly 字段），无法参与计算
+    const isCurrentShape = input.offers.every(o => o && typeof o === 'object' && 'grossMonthly' in o)
+    if (!isCurrentShape) {
+      this.redirectToForm('该记录来自旧版本，无法计算')
       return
     }
 
@@ -93,43 +95,37 @@ Page({
     this.recompute()
   },
 
+  redirectToForm(title) {
+    wx.showToast({ title, icon: 'none' })
+    setTimeout(() => {
+      wx.reLaunch({ url: '/pages/index/index' })
+    }, 800)
+  },
+
   /** 重新计算并刷新视图。权重拖动时会频繁调用，只下发变化的部分。 */
   recompute() {
     const input = this.input
-    const profile = {
-      degree: input.profile.degree,
-      workYears: Number(input.profile.workYears),
-      expectedGross: Number(input.profile.expectedGross)
-    }
     const offers = input.offers.map(normalizeOffer)
     const weights = input.weights || defaultWeights()
-    const result = compare(profile, offers, weights)
+    const result = compare(offers, weights)
     const insights = buildDrivers(result.dims)
     insights.flips = findFlips(result.dims, result.winner)
     const summary = buildSummary(result, insights)
-    const rawRows = buildRows(result)
-    const rows = rawRows.map((r, i) => Object.assign({}, r, {
-      showGroup: i === 0 || r.group !== rawRows[i - 1].group
-    }))
+    const rows = buildRows(result)
 
     const dims = result.dims.map((d) => ({
       key: d.key,
       label: d.label,
-      available: d.available,
-      weightText: d.available ? '权重 ' + pct(d.weight) : '未参与评分',
+      weightText: '权重 ' + pct(d.weight),
       scoreAText: formatScore(d.scoreA),
-      scoreBText: formatScore(d.scoreB),
-      widthA: d.available ? Math.max(0, Math.min(100, d.scoreA)) : 0,
-      widthB: d.available ? Math.max(0, Math.min(100, d.scoreB)) : 0,
-      better: !d.available ? '' : (d.scoreA > d.scoreB ? 'A' : (d.scoreA < d.scoreB ? 'B' : ''))
+      scoreBText: formatScore(d.scoreB)
     }))
 
     const weightList = result.dims.map((d) => ({
       key: d.key,
       label: d.label,
-      available: d.available,
       raw: Number(weights[d.key]) || 0,
-      percentText: d.available ? pct(d.weight) : '未参与评分'
+      percentText: pct(d.weight)
     }))
 
     const drivers = insights.drivers.map((d) => ({
@@ -163,6 +159,7 @@ Page({
       dims,
       rows,
       radarLabels: result.dims.map(d => d.label),
+      radarWeights: result.dims.map(d => pct(d.weight)),
       radarSeries: [
         { name: result.nameA, color: COLOR_A, values: result.dims.map(d => d.scoreA) },
         { name: result.nameB, color: COLOR_B, values: result.dims.map(d => d.scoreB) }
@@ -170,8 +167,7 @@ Page({
       drivers,
       flips,
       weightList,
-      presets: this.buildPresets(),
-      expectedText: formatMoney(result.expected)
+      presets: this.buildPresets()
     })
   },
 
@@ -239,7 +235,6 @@ Page({
     const record = {
       id: this.input.recordId || ('rec_' + Date.now() + '_' + Math.floor(Math.random() * 1000)),
       createdAt: Date.now(),
-      profile: this.input.profile,
       offers: this.input.offers,
       weights: this.input.weights,
       summary: {
@@ -256,7 +251,7 @@ Page({
   },
 
   onEdit() {
-    storage.setDraft({ profile: this.input.profile, offers: this.input.offers })
+    storage.setDraft({ offers: this.input.offers })
     wx.navigateTo({ url: '/pages/form/form' })
   },
 
@@ -322,19 +317,7 @@ Page({
             ctx.fillText(d.label, pad, y)
             ctx.fillStyle = '#8a90a0'
             ctx.font = '10px sans-serif'
-            ctx.fillText(d.available ? d.weightText : '未参与评分', pad + 96, y + 2)
-
-            const barX = pad + 168
-            const barW = inner - 168 - 40
-            const barY = y + 2
-            ctx.fillStyle = '#f0f2f6'
-            ctx.fillRect(barX, barY, barW, 4)
-            ctx.fillStyle = COLOR_A
-            ctx.fillRect(barX, barY, barW * (d.widthA / 100), 4)
-            ctx.fillStyle = '#f0f2f6'
-            ctx.fillRect(barX, barY + 6, barW, 4)
-            ctx.fillStyle = COLOR_B
-            ctx.fillRect(barX, barY + 6, barW * (d.widthB / 100), 4)
+            ctx.fillText(d.weightText, pad + 96, y + 2)
 
             ctx.fillStyle = '#4a5163'
             ctx.font = '10px sans-serif'

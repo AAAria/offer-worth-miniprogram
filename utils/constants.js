@@ -1,12 +1,11 @@
 /**
- * 全局常量：评分维度、单位性质、环境档位、学历、权重预设
- * ⚠️ 稳定性系数、学历起薪、权重预设均为**主观默认值**，集中在此便于统一调整。
+ * 全局常量：评分维度、单位性质、环境档位、公积金比例、权重预设
+ * ⚠️ 稳定性系数、权重预设均为**主观默认值**，集中在此便于统一调整。
  */
 
-/** 6 个评分维度，顺序即雷达图轴顺序 */
+/** 5 个评分维度，顺序即雷达图轴顺序 */
 const DIMS = [
-  { key: 'netIncome', label: '税后年收入' },
-  { key: 'disposable', label: '可支配收入' },
+  { key: 'income', label: '税前年收入' },
   { key: 'hourly', label: '有效时薪' },
   { key: 'wlb', label: '工作生活平衡' },
   { key: 'environment', label: '工作环境' },
@@ -27,11 +26,14 @@ const EMPLOYER_TYPES = [
 /** 稳定性系数映射区间：score = (coef - MIN) / (MAX - MIN) * 100 */
 const STABILITY_RANGE = { min: 0.70, max: 1.25 }
 
+/** 公积金个人缴存比例（%）。按个人与单位等额缴存计，双边计入税前年收入 */
+const FUND_RATE = { minPercent: 0, maxPercent: 12, defaultPercent: 8 }
+
 /** 工作环境 4 个滑块的档位 */
 const ENV_LEVELS = [0.8, 0.9, 1.0, 1.1, 1.2]
 const ENV_LEVEL_LABELS = ['很差', '偏差', '一般', '较好', '很好']
 
-/** 工作环境 4 个子项 */
+/** 工作环境 4 个子项，相乘后映射为「工作环境」得分 */
 const ENV_FIELDS = [
   { key: 'workEnvironment', label: '办公环境' },
   { key: 'leadership', label: '领导/管理' },
@@ -39,31 +41,22 @@ const ENV_FIELDS = [
   { key: 'canteen', label: '餐饮福利' }
 ]
 
-/** 学历选项（base = 0 年起薪估算值，元/年，税前） */
-const DEGREE_OPTIONS = [
-  { key: 'highschool', label: '高中/中专及以下', base: 60000 },
-  { key: 'college', label: '大专', base: 84000 },
-  { key: 'bachelor', label: '本科', base: 120000 },
-  { key: 'master', label: '硕士', base: 180000 },
-  { key: 'phd', label: '博士', base: 240000 }
-]
-
 /** 权重预设（原始值 0–100，计算时归一化） */
 const WEIGHT_PRESETS = [
   {
     key: 'balanced',
     label: '均衡',
-    weights: { netIncome: 100, disposable: 100, hourly: 100, wlb: 100, environment: 100, stability: 100 }
+    weights: { income: 100, hourly: 100, wlb: 100, environment: 100, stability: 100 }
   },
   {
     key: 'money',
     label: '钱优先',
-    weights: { netIncome: 100, disposable: 100, hourly: 100, wlb: 30, environment: 30, stability: 30 }
+    weights: { income: 100, hourly: 100, wlb: 30, environment: 30, stability: 30 }
   },
   {
     key: 'life',
     label: '生活优先',
-    weights: { netIncome: 30, disposable: 30, hourly: 100, wlb: 100, environment: 100, stability: 30 }
+    weights: { income: 30, hourly: 100, wlb: 100, environment: 100, stability: 30 }
   }
 ]
 
@@ -75,10 +68,10 @@ module.exports = {
   DIMS,
   EMPLOYER_TYPES,
   STABILITY_RANGE,
+  FUND_RATE,
   ENV_LEVELS,
   ENV_LEVEL_LABELS,
   ENV_FIELDS,
-  DEGREE_OPTIONS,
   WEIGHT_PRESETS,
   COLOR_A,
   COLOR_B

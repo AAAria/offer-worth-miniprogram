@@ -2,8 +2,10 @@
  * 原生 Canvas 2D 雷达图（无第三方依赖）
  * properties:
  *   labels: string[]                 轴标签
- *   series: { name, color, values }[] values 为 0–100，null 表示该维度未参与评分
+ *   weights: string[]                与 labels 等长的权重文案（如 "20%"），可为空数组
+ *   series: { name, color, values }[] values 为 0–100
  * 约定：宽高由外部 CSS 决定，绘制时按 pixelRatio 放大保证清晰度。
+ * 轴标签画两行（标签 + 权重），避免「税前年收入 20%」单行横向溢出画布。
  */
 
 function getDpr() {
@@ -26,11 +28,12 @@ function clampRatio(v) {
 Component({
   properties: {
     labels: { type: Array, value: [] },
+    weights: { type: Array, value: [] },
     series: { type: Array, value: [] }
   },
   data: { ready: false },
   observers: {
-    'labels, series': function () {
+    'labels, weights, series': function () {
       if (this.data.ready) this.draw()
     }
   },
@@ -64,7 +67,9 @@ Component({
 
           const cx = w / 2
           const cy = h / 2
-          const radius = Math.min(w, h) / 2 - 54
+          // 预留 44px：顶部轴标签最上边缘 = cy − 1.18r − 13 ≥ 0
+          // （1.18 为标签外扩比例，13 为「标签行 + 权重行」向上占用的高度）
+          const radius = Math.min(w, h) / 2 - 44
           const n = labels.length
           const angleAt = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / n
           const pointAt = (i, ratio) => {
@@ -95,15 +100,28 @@ Component({
             ctx.stroke()
           }
 
-          // 轴标签：任一系列该维为 null 时标注「未填」
-          ctx.font = '12px sans-serif'
+          // 轴标签：两行 —— 上行维度名，下行权重百分比
+          const weights = this.data.weights || []
+          const hasWeights = weights.length === n
           ctx.textAlign = 'center'
           ctx.textBaseline = 'middle'
           for (let i = 0; i < n; i++) {
-            const missing = series.some((s) => s.values[i] === null || s.values[i] === undefined)
-            const [x, y] = pointAt(i, 1.2)
-            ctx.fillStyle = missing ? '#b0b6c4' : '#5b6274'
-            ctx.fillText(missing ? labels[i] + '(未填)' : labels[i], x, y)
+            let [x, y] = pointAt(i, 1.18)
+            const wText = hasWeights ? String(weights[i] || '') : ''
+
+            ctx.font = '12px sans-serif'
+            // 横向夹紧，防止左右两侧标签被画布裁切
+            const half = ctx.measureText(labels[i]).width / 2
+            x = Math.max(half + 4, Math.min(w - half - 4, x))
+
+            ctx.fillStyle = '#5b6274'
+            ctx.fillText(labels[i], x, wText ? y - 7 : y)
+
+            if (wText) {
+              ctx.font = '10px sans-serif'
+              ctx.fillStyle = '#9aa0b0'
+              ctx.fillText(wText, x, y + 8)
+            }
           }
 
           // 数据多边形：先 B 后 A，保证 A 在上层

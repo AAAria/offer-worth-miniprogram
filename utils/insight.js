@@ -2,16 +2,12 @@
  * 结论洞察：决定性因素（加权贡献度）+ 结论翻转提示
  */
 
-function isNum(v) {
-  return typeof v === 'number' && Number.isFinite(v)
-}
-
 /**
  * 加权贡献度：贡献度_i = |得分差_i| × 归一化权重_i
  * 只看分差会误判 —— 分差大但权重低的维度未必决定结论。
  */
 function buildDrivers(dims) {
-  const active = dims.filter(d => d.available && d.weight > 0)
+  const active = dims.filter(d => d.weight > 0)
   const total = active.reduce((s, d) => s + Math.abs(d.scoreA - d.scoreB) * d.weight, 0)
   const drivers = active.map(d => {
     const contribution = Math.abs(d.scoreA - d.scoreB) * d.weight
@@ -37,7 +33,7 @@ function buildDrivers(dims) {
  */
 function findFlips(dims, winner) {
   if (winner === 'tie') return []
-  const active = dims.filter(d => d.available && d.raw > 0)
+  const active = dims.filter(d => d.raw > 0)
   if (active.length < 2) return []
 
   const flips = []
@@ -78,14 +74,14 @@ function findFlips(dims, winner) {
 
 /** 生成结论文案 */
 function buildSummary(result, insights) {
-  const { winner, totalA, totalB, dims } = result
+  const { winner, totalA, totalB } = result
   const nameA = result.nameA || 'Offer A'
   const nameB = result.nameB || 'Offer B'
 
   if (winner === 'tie') {
     return {
       headline: '两份 offer 综合分持平',
-      detail: '综合分差距不足 0.1 分，建议直接看下方明细表的单项差异。'
+      detail: '综合分差距不足 0.1 分，建议直接看下方时薪表的单项差异。'
     }
   }
 
@@ -103,9 +99,7 @@ function buildSummary(result, insights) {
   })
 
   let detail = parts.length ? `决定结论的是${parts.join('；')}。` : ''
-  if (!result.disposableAvailable) {
-    detail += '未填写生活成本，可支配收入维度未参与评分；若两份 offer 城市不同，结论可能反转。'
-  } else if (insights.flips.length) {
+  if (insights.flips.length) {
     const f = insights.flips[0]
     detail += `若把【${f.label}】权重从 ${(f.fromWeight * 100).toFixed(0)}% 调到 ${(f.toWeight * 100).toFixed(0)}%，结论会反转。`
   } else {
@@ -115,4 +109,4 @@ function buildSummary(result, insights) {
   return { headline, detail }
 }
 
-module.exports = { buildDrivers, findFlips, buildSummary, isNum }
+module.exports = { buildDrivers, findFlips, buildSummary }

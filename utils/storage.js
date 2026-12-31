@@ -2,14 +2,20 @@
  * 本地存储：历史记录、当前输入、草稿、权重与预设
  * 所有数据仅保存在用户手机本地，不上传任何服务器。
  * ⚠️ wx.setStorageSync 单 key 上限 1MB；历史记录上限 50 条，远低于该限制。
+ *
+ * 键名带 _v3，历史模型与当前模型互不兼容（无法换算），因此旧键一律不再读取：
+ * - v1：税前年薪 + 社保/公积金基数 + 专项附加扣除 + 法定假 + 我的背景
+ * - v2：税前月薪 + 奖金倍数，但仍是「6 维 + 税后口径 + 20 行明细表」，含 netIncome / disposable 维度
+ * - v3（当前）：5 维（income / hourly / wlb / environment / stability）+ 税前口径 + 5 行时薪表
+ * v1 / v2 数据仍留在本机，未被删除。
  */
 
 const KEYS = {
-  HISTORY: 'offer_compare_history_v1',
-  CURRENT: 'offer_compare_current_v1',
-  DRAFT: 'offer_compare_draft_v1',
-  WEIGHTS: 'offer_compare_weights_v1',
-  PRESETS: 'offer_compare_weight_presets_v1'
+  HISTORY: 'offer_compare_history_v3',
+  CURRENT: 'offer_compare_current_v3',
+  DRAFT: 'offer_compare_draft_v3',
+  WEIGHTS: 'offer_compare_weights_v3',
+  PRESETS: 'offer_compare_weight_presets_v3'
 }
 
 const MAX_HISTORY = 50

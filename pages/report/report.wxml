@@ -14,37 +14,19 @@
         <view class="total-score">{{totalBText}}</view>
       </view>
     </view>
-    <view class="muted">背景期望年薪（税前）{{expectedText}} · 仅作薪资达成率参照</view>
   </view>
 
-  <!-- 2. 对比卡片 -->
+  <!-- 2. 雷达图 -->
   <view class="card">
-    <view class="card-title">六维对比</view>
-    <view class="card-sub">分数越高越好，满分 100</view>
-    <score-bar
-      wx:for="{{dims}}"
-      wx:key="key"
-      label="{{item.label}}"
-      weightText="{{item.weightText}}"
-      scoreAText="{{item.scoreAText}}"
-      scoreBText="{{item.scoreBText}}"
-      widthA="{{item.widthA}}"
-      widthB="{{item.widthB}}"
-      available="{{item.available}}"
-      better="{{item.better}}"
-    />
+    <view class="card-title">五维雷达图</view>
+    <view class="card-sub">分数越高越好，满分 100；轴标签下方为该维度权重</view>
+    <radar labels="{{radarLabels}}" weights="{{radarWeights}}" series="{{radarSeries}}" />
   </view>
 
-  <!-- 3. 雷达图 -->
+  <!-- 3. 时薪表 -->
   <view class="card">
-    <view class="card-title">雷达图</view>
-    <radar labels="{{radarLabels}}" series="{{radarSeries}}" />
-  </view>
-
-  <!-- 4. 明细表 -->
-  <view class="card">
-    <view class="card-title">明细表</view>
-    <view class="card-sub">胜出方加粗标 ✓，无胜负的科目不标记</view>
+    <view class="card-title">时薪表</view>
+    <view class="card-sub">税前口径；胜出方加粗标 ✓，无胜负的科目不标记</view>
     <view class="table">
       <view class="tr tr--head">
         <text class="td td--label">指标</text>
@@ -52,19 +34,16 @@
         <text class="td td--b">B</text>
         <text class="td td--diff">差值</text>
       </view>
-      <block wx:for="{{rows}}" wx:key="key">
-        <view class="tr-group" wx:if="{{item.showGroup}}">{{item.group}}</view>
-        <view class="tr">
-          <text class="td td--label">{{item.label}}</text>
-          <text class="td td--a {{item.better === 'A' ? 'td--win-a' : ''}}">{{item.a}}{{item.better === 'A' ? ' ✓' : ''}}</text>
-          <text class="td td--b {{item.better === 'B' ? 'td--win-b' : ''}}">{{item.b}}{{item.better === 'B' ? ' ✓' : ''}}</text>
-          <text class="td td--diff">{{item.diff}}</text>
-        </view>
-      </block>
+      <view class="tr" wx:for="{{rows}}" wx:key="key">
+        <text class="td td--label">{{item.label}}</text>
+        <text class="td td--a {{item.better === 'A' ? 'td--win-a' : ''}}">{{item.a}}{{item.better === 'A' ? ' ✓' : ''}}</text>
+        <text class="td td--b {{item.better === 'B' ? 'td--win-b' : ''}}">{{item.b}}{{item.better === 'B' ? ' ✓' : ''}}</text>
+        <text class="td td--diff">{{item.diff}}</text>
+      </view>
     </view>
   </view>
 
-  <!-- 5. 决定性因素 -->
+  <!-- 4. 决定性因素 -->
   <view class="card">
     <view class="card-title">影响结论最大的因素</view>
     <view class="card-sub">按「得分差 × 权重」计算贡献度</view>
@@ -82,7 +61,7 @@
     </view>
   </view>
 
-  <!-- 6. 权重调节 -->
+  <!-- 5. 权重调节 -->
   <view class="card">
     <view class="card-title">权重调节</view>
     <view class="card-sub">拖动即实时重算，权重自动归一化</view>
@@ -111,12 +90,11 @@
         bindchange="onWeightChange"
         activeColor="#2f6bff"
         block-size="20"
-        disabled="{{!item.available}}"
       />
     </view>
   </view>
 
-  <!-- 7. 操作栏 -->
+  <!-- 6. 操作栏 -->
   <view class="card actions">
     <button class="btn-primary" bindtap="onSave">{{saved ? '已保存到历史' : '保存到历史'}}</button>
     <button class="btn-ghost" open-type="share">分享给朋友</button>

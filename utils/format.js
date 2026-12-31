@@ -31,22 +31,10 @@ function formatDays(d) {
   return Math.round(d) + ' 天'
 }
 
-/** 百分比（入参为 0–1） */
-function formatPercent(v) {
-  if (!isNum(v)) return '—'
-  return (v * 100).toFixed(0) + '%'
-}
-
 /** 得分 */
 function formatScore(v) {
   if (!isNum(v)) return '—'
   return v.toFixed(1)
-}
-
-/** 得分差，带正负号 */
-function formatScoreDiff(v) {
-  if (!isNum(v)) return '—'
-  return (v > 0 ? '+' : '') + v.toFixed(1)
 }
 
 /** 环境档位 → 中文标签 */
@@ -61,8 +49,6 @@ module.exports = {
   formatHourly,
   formatHours,
   formatDays,
-  formatPercent,
   formatScore,
-  formatScoreDiff,
   envLabel
 }

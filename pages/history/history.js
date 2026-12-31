@@ -46,7 +46,6 @@ Page({
       return
     }
     storage.setCurrent({
-      profile: record.profile,
       offers: record.offers,
       weights: record.weights,
       recordId: record.id
@@ -62,7 +61,7 @@ Page({
       this.refresh()
       return
     }
-    storage.setDraft({ profile: record.profile, offers: record.offers })
+    storage.setDraft({ offers: record.offers })
     wx.navigateTo({ url: '/pages/form/form' })
   },
 
