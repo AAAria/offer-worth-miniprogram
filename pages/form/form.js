@@ -38,6 +38,25 @@ const LIVING_FIELDS = [
   { field: 'monthlyOther', label: '其他固定支出', inputType: 'digit', unit: '元/月' }
 ]
 
+/** 字段展示顺序，用于定位「第一个错误项」（与 WXML 渲染顺序一致） */
+const PROFILE_ORDER = ['degree', 'workYears', 'expectedGross']
+const OFFER_FIELD_ORDER = [].concat(
+  SALARY_FIELDS.map(f => f.field),
+  TIME_FIELDS_A.map(f => f.field),
+  ['overtimeHourlyRate'],
+  TIME_FIELDS_B.map(f => f.field),
+  ENV_FIELDS.map(f => f.key),
+  ['employerType'],
+  LIVING_FIELDS.map(f => f.field)
+)
+
+function firstErrorField(order, errors) {
+  for (let i = 0; i < order.length; i++) {
+    if (errors[order[i]]) return order[i]
+  }
+  return null
+}
+
 function clone(v) {
   return JSON.parse(JSON.stringify(v))
 }
@@ -314,31 +333,83 @@ Page({
     const weights = storage.getWeights() || defaultWeights()
     const check = validateAll(profile, normalized, weights)
 
-    if (!check.ok) {
-      const errs = this.data.curIndex === 0 ? check.errors.offerA : check.errors.offerB
-      const count = Object.keys(check.errors.profile).length
-        + Object.keys(check.errors.offerA).length
-        + Object.keys(check.errors.offerB).length
-        + Object.keys(check.errors.weights).length
-      this.setData({
-        curErrors: errs,
-        profileErrors: check.errors.profile,
-        warnings: check.warnings,
-        openGroups: { salary: true, time: true, env: true, living: true }
-      })
-      wx.showToast({ title: `还有 ${count} 处需要修正`, icon: 'none' })
+    if (check.ok) {
+      const input = {
+        profile: this.data.profile,
+        offers: this.data.offers,
+        weights,
+        recordId: null
+      }
+      storage.setCurrent(input)
+      storage.setDraft({ profile: this.data.profile, offers: this.data.offers })
+      app.globalData.currentInput = input
+      wx.navigateTo({ url: '/pages/report/report' })
       return
     }
 
-    const input = {
-      profile: this.data.profile,
-      offers: this.data.offers,
-      weights,
-      recordId: null
+    const e = check.errors
+    const count = Object.keys(e.profile).length
+      + Object.keys(e.offerA).length
+      + Object.keys(e.offerB).length
+      + Object.keys(e.weights).length
+
+    // 定位到第一个错误项：先切到出错的步骤，再滚动到该字段
+    let step = this.data.step
+    let errors = {}
+    let field = null
+    if (Object.keys(e.profile).length) {
+      step = 1
+      errors = e.profile
+      field = firstErrorField(PROFILE_ORDER, errors)
+    } else if (Object.keys(e.offerA).length) {
+      step = 2
+      errors = e.offerA
+      field = firstErrorField(OFFER_FIELD_ORDER, errors)
+    } else if (Object.keys(e.offerB).length) {
+      step = 3
+      errors = e.offerB
+      field = firstErrorField(OFFER_FIELD_ORDER, errors)
     }
-    storage.setCurrent(input)
-    storage.setDraft({ profile: this.data.profile, offers: this.data.offers })
-    app.globalData.currentInput = input
-    wx.navigateTo({ url: '/pages/report/report' })
+
+    if (step === 1) {
+      this.setData({ step, profileErrors: errors, warnings: check.warnings })
+    } else {
+      const idx = step - 2
+      if (idx !== this.data.curIndex) this.syncCur(idx)
+      this.setData({
+        step,
+        curErrors: errors,
+        warnings: check.warnings,
+        openGroups: { salary: true, time: true, env: true, living: true }
+      })
+    }
+
+    // 只有权重错误时没有可滚动目标，直接给出权重提示
+    const toast = !field && Object.keys(e.weights).length
+      ? e.weights.weights
+      : `还有 ${count} 处需要修正`
+    wx.showToast({ title: toast, icon: 'none' })
+
+    if (field) {
+      // 等 setData 渲染完成后再取元素位置
+      setTimeout(() => this.scrollToField(field), 150)
+    }
+  },
+
+  /** 滚动到指定字段（提交校验失败时定位第一个错误项） */
+  scrollToField(field) {
+    wx.createSelectorQuery()
+      .in(this)
+      .select('#fld-' + field)
+      .boundingClientRect()
+      .selectViewport()
+      .scrollOffset()
+      .exec((res) => {
+        const rect = res && res[0]
+        const offset = res && res[1]
+        if (!rect) return
+        const top = rect.top + (offset ? offset.scrollTop : 0) - 120
+        wx.pageScrollTo({ scrollTop: Math.max(0, top), duration: 300 })
+      })
   }
 })
