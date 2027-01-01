@@ -1,13 +1,5 @@
 const storage = require('../../utils/storage')
-
-function pad(n) {
-  return n < 10 ? '0' + n : String(n)
-}
-
-function formatDate(ts) {
-  const d = new Date(ts)
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
-}
+const { formatDate } = require('../../utils/format')
 
 Page({
   data: {
@@ -29,7 +21,7 @@ Page({
       return {
         id: r.id,
         title: `${a || 'Offer A'} vs ${b || 'Offer B'}`,
-        dateText: formatDate(r.createdAt),
+        dateText: formatDate(r.createdAt, true),
         summaryText,
         winner: s.winner || 'tie'
       }

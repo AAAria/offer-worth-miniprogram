@@ -43,6 +43,15 @@ function envLabel(v, levels, labels) {
   return labels[Math.max(0, Math.min(labels.length - 1, idx))]
 }
 
+/** 时间戳 → 'YYYY-MM-DD'；withTime 为 true 时追加 ' HH:mm'（历史列表用） */
+function formatDate(ts, withTime) {
+  const d = new Date(ts)
+  const p = (n) => (n < 10 ? '0' + n : String(n))
+  let s = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate())
+  if (withTime) s += ' ' + p(d.getHours()) + ':' + p(d.getMinutes())
+  return s
+}
+
 module.exports = {
   isNum,
   formatMoney,
@@ -50,5 +59,6 @@ module.exports = {
   formatHours,
   formatDays,
   formatScore,
-  envLabel
+  envLabel,
+  formatDate
 }

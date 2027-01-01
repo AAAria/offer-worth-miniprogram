@@ -1,0 +1,37 @@
+<view class="field-row">
+  <view class="field-head">
+    <text class="field-label">{{label}}</text>
+    <text class="field-unit" wx:if="{{unit}}">{{unit}}</text>
+  </view>
+  <view class="field-cols">
+    <view class="field-col">
+      <input
+        class="field-input {{focusA ? 'field-input--focus' : ''}} {{errorA ? 'field-input--error' : ''}} {{disabledA ? 'field-input--disabled' : ''}}"
+        type="{{inputType}}"
+        value="{{valueA}}"
+        placeholder="{{disabledA ? '无加班费' : placeholder}}"
+        disabled="{{disabledA}}"
+        data-index="0"
+        bindfocus="onFocus"
+        bindinput="onInput"
+        bindblur="onBlur"
+      />
+      <view class="field-error" wx:if="{{errorA}}">{{errorA}}</view>
+    </view>
+    <view class="field-col field-col--b">
+      <input
+        class="field-input {{focusB ? 'field-input--focus field-input--focus-b' : ''}} {{errorB ? 'field-input--error' : ''}} {{disabledB ? 'field-input--disabled' : ''}}"
+        type="{{inputType}}"
+        value="{{valueB}}"
+        placeholder="{{disabledB ? '无加班费' : placeholder}}"
+        disabled="{{disabledB}}"
+        data-index="1"
+        bindfocus="onFocus"
+        bindinput="onInput"
+        bindblur="onBlur"
+      />
+      <view class="field-error" wx:if="{{errorB}}">{{errorB}}</view>
+    </view>
+  </view>
+  <view class="field-hint" wx:if="{{hint}}">{{hint}}</view>
+</view>

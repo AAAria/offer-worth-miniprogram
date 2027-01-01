@@ -61,7 +61,8 @@ function defaultOffer() {
     role: '',
     city: '',
     grossMonthly: '',
-    bonusMonths: 0,
+    // 年度奖金选填：填具体金额（元），留空表示 0
+    annualBonus: '',
     fundRatePercent: FUND_RATE.defaultPercent,
     workDaysPerWeek: 5,
     dailyWorkHours: 8,
@@ -84,6 +85,20 @@ function defaultWeights() {
   return { income: 100, hourly: 100, wlb: 100, environment: 100, stability: 100 }
 }
 
+/**
+ * 年度奖金（元）：选填，留空按 0 处理。
+ * 兼容旧草稿 / 历史里的「倍数」写法：倍数 × 月薪换算成金额，与旧口径完全等价。
+ */
+function normalizeBonus(raw) {
+  if (!isBlank(raw.annualBonus)) return toNumber(raw.annualBonus)
+  if (!isBlank(raw.bonusMonths)) {
+    const months = toNumber(raw.bonusMonths)
+    const monthly = toNumber(raw.grossMonthly)
+    if (Number.isFinite(months) && Number.isFinite(monthly)) return months * monthly
+  }
+  return 0
+}
+
 /** 表单原始值 → 计算用对象 */
 function normalizeOffer(raw) {
   return {
@@ -91,8 +106,8 @@ function normalizeOffer(raw) {
     role: String(raw.role || '').trim(),
     city: String(raw.city || '').trim(),
     grossMonthly: toNumber(raw.grossMonthly),
-    // 年度奖金可选：留空按 0 个月处理
-    bonusMonths: isBlank(raw.bonusMonths) ? 0 : toNumber(raw.bonusMonths),
+    // 年度奖金可选：填具体金额（元），留空按 0 元处理
+    annualBonus: normalizeBonus(raw),
     fundRatePercent: toNumber(raw.fundRatePercent),
     workDaysPerWeek: toNumber(raw.workDaysPerWeek),
     dailyWorkHours: toNumber(raw.dailyWorkHours),
@@ -126,7 +141,8 @@ function computeMetrics(offer) {
   const overtimePay = offer.hasOvertimePay ? offer.overtimeHourlyRate * overtimeHours : 0
 
   const baseAnnual = offer.grossMonthly * 12
-  const bonusPay = offer.grossMonthly * offer.bonusMonths
+  // 年度奖金按填写的具体金额直接并入税前年收入
+  const bonusPay = offer.annualBonus
   // 公积金按个人与单位等额缴存计（双边），视为税前收入的一部分
   const annualFund = offer.grossMonthly * (offer.fundRatePercent / 100) * 12
   const grossIncome = baseAnnual + bonusPay + overtimePay + annualFund
@@ -263,17 +279,13 @@ function buildRows(r) {
   return rows
 }
 
+// 仅导出页面 / 校验层实际引用的部分；ANCHORS、clamp、interpolate、
+// computeMetrics、scoreOffer 等均为模块内部实现，不对外暴露
 module.exports = {
-  ANCHORS,
-  DEFAULT_PUBLIC_HOLIDAYS,
-  clamp,
-  interpolate,
   defaultOffer,
   defaultWeights,
   normalizeOffer,
   workDaysPerYear,
-  computeMetrics,
-  scoreOffer,
   compare,
   buildRows
 }

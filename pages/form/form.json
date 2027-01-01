@@ -1,6 +1,6 @@
 {
   "navigationBarTitleText": "填写对比信息",
   "usingComponents": {
-    "field": "/components/field/field"
+    "compare-field": "/components/compare-field/compare-field"
   }
 }

@@ -128,13 +128,7 @@ function savePreset(preset) {
   return write(KEYS.PRESETS, list)
 }
 
-function removePreset(key) {
-  return write(KEYS.PRESETS, getPresets().filter(p => p.key !== key))
-}
-
 module.exports = {
-  KEYS,
-  MAX_HISTORY,
   listHistory,
   saveRecord,
   getRecord,
@@ -148,6 +142,5 @@ module.exports = {
   getWeights,
   setWeights,
   getPresets,
-  savePreset,
-  removePreset
+  savePreset
 }

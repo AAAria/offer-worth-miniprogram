@@ -7,10 +7,10 @@
   ],
   "window": {
     "backgroundTextStyle": "light",
-    "navigationBarBackgroundColor": "#ffffff",
-    "navigationBarTitleText": "Offer 对比",
+    "navigationBarBackgroundColor": "#e9effc",
+    "navigationBarTitleText": "跳槽吗",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#f4f6fa"
+    "backgroundColor": "#e9effc"
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json",

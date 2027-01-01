@@ -1,42 +1,134 @@
+/* ========== 设计令牌：玻璃拟态玻璃拟态体系 ========== */
 page {
-  background: #f4f6fa;
-  color: #1f2430;
+  /* 品牌色：与画布 / 分享长图逻辑色保持一致，勿随意更换 */
+  --brand: #2f6bff;
+  --brand-dark: #2456d8;
+  --brand-soft: rgba(47, 107, 255, 0.14);
+  --brand-line: rgba(47, 107, 255, 0.38);
+  --accent: #ff8a3d;
+  --accent-dark: #ef7017;
+  --accent-soft: rgba(255, 138, 61, 0.16);
+
+  /* 玻璃面板：半透明白 + 高光描边；backdrop-filter 失效时仍有柔和白底兜底 */
+  --glass: rgba(255, 255, 255, 0.54);
+  --glass-strong: rgba(255, 255, 255, 0.74);
+  --glass-deep: rgba(255, 255, 255, 0.9);
+  --glass-line: rgba(255, 255, 255, 0.66);
+  --glass-line-soft: rgba(255, 255, 255, 0.45);
+
+  /* 中性文字与分割线（对比度满足 WCAG AA） */
+  --text: #1f2430;
+  --text-2: #3d4557;
+  --text-3: #5b6274;
+  --text-4: #7c8296;
+  --bg: #e9effc;
+  --line: rgba(31, 41, 90, 0.08);
+  --line-strong: rgba(31, 41, 90, 0.14);
+
+  /* 语义色 */
+  --danger: #e5484d;
+  --danger-soft: rgba(229, 72, 77, 0.12);
+  --warn-bg: rgba(255, 193, 84, 0.16);
+  --warn-line: rgba(255, 178, 60, 0.42);
+  --warn-text: #9a6a00;
+
+  /* 层级：更大圆角 + 柔和弥散阴影 + 内侧高光 */
+  --radius-card: 32rpx;
+  --radius-md: 20rpx;
+  --radius-sm: 14rpx;
+  --shadow-card: 0 10rpx 36rpx rgba(31, 41, 90, 0.10), inset 0 1rpx 0 rgba(255, 255, 255, 0.7);
+  --shadow-float: 0 -8rpx 32rpx rgba(31, 41, 90, 0.12);
+
+  background: linear-gradient(180deg, #e9effc 0%, #eef2fd 45%, #e9effc 100%);
+  color: var(--text);
   font-size: 28rpx;
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 view, text, button, input, picker, slider {
   box-sizing: border-box;
 }
 
+/* 页面内容层：抬升到背景光斑之上 */
+.page {
+  position: relative;
+  z-index: 1;
+}
+
+/* ========== 背景光斑（玻璃拟态底色层） ========= */
+/* 固定在视口、pointer-events 关闭，不参与交互；radial-gradient 自带柔边，无需 filter blur，低端机也流畅 */
+.bg-decor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bg-blob {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.bg-blob--1 {
+  width: 78vw;
+  height: 78vw;
+  left: -20vw;
+  top: -14vw;
+  background: radial-gradient(closest-side, rgba(88, 132, 255, 0.34), rgba(88, 132, 255, 0));
+}
+
+.bg-blob--2 {
+  width: 62vw;
+  height: 62vw;
+  right: -18vw;
+  top: 24vh;
+  background: radial-gradient(closest-side, rgba(255, 150, 82, 0.26), rgba(255, 150, 82, 0));
+}
+
+.bg-blob--3 {
+  width: 72vw;
+  height: 72vw;
+  left: -12vw;
+  bottom: -20vw;
+  background: radial-gradient(closest-side, rgba(138, 116, 255, 0.22), rgba(138, 116, 255, 0));
+}
+
+/* ========== 玻璃卡片层级 ========== */
 .card {
-  background: #fff;
-  border-radius: 20rpx;
+  background: var(--glass);
+  border: 1rpx solid var(--glass-line);
+  border-radius: var(--radius-card);
   padding: 32rpx;
   margin: 24rpx;
-  box-shadow: 0 2rpx 12rpx rgba(31, 36, 48, 0.05);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
 }
 
 .card-title {
   font-size: 32rpx;
   font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.5rpx;
+  color: var(--text);
 }
 
 .card-sub {
   font-size: 24rpx;
-  color: #8a90a0;
+  color: var(--text-4);
   margin-top: 8rpx;
+  line-height: 1.5;
 }
 
 .muted {
   font-size: 24rpx;
-  color: #8a90a0;
-}
-
-.row {
-  display: flex;
-  align-items: center;
+  color: var(--text-4);
 }
 
 .row-between {
@@ -46,65 +138,140 @@ view, text, button, input, picker, slider {
 }
 
 .tag-a {
-  color: #2f6bff;
+  color: var(--brand);
   font-weight: 600;
 }
 
 .tag-b {
-  color: #ff8a3d;
+  color: var(--accent-dark);
   font-weight: 600;
 }
 
+/* 数字等宽，表格与分数纵向对齐更整齐 */
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* ========== 按钮 ========== */
 button::after {
   border: none;
 }
 
+/* 方形圆角按钮统一用 flex 居中：文字水平垂直居中，不受 button 默认内边距与行高影响 */
+.btn-primary,
+.btn-ghost,
+.btn-danger,
+.btn-mini {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 1;
+  text-align: center;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+}
+
 .btn-primary {
-  background: #2f6bff;
+  background: linear-gradient(135deg, #4d84ff 0%, #2f6bff 55%, #2456d8 100%);
   color: #fff;
-  border-radius: 16rpx;
+  border-radius: var(--radius-md);
   font-size: 32rpx;
   font-weight: 600;
-  line-height: 88rpx;
   height: 88rpx;
+  box-shadow: 0 12rpx 28rpx rgba(47, 107, 255, 0.34), inset 0 1rpx 0 rgba(255, 255, 255, 0.45);
+}
+
+.btn-primary.button-hover {
+  background: linear-gradient(135deg, #3d78f2 0%, #2456d8 60%, #1e49c2 100%);
+  color: #fff;
+  opacity: 1;
+  transform: scale(0.98);
+  box-shadow: 0 6rpx 18rpx rgba(47, 107, 255, 0.28), inset 0 1rpx 0 rgba(255, 255, 255, 0.4);
 }
 
 .btn-ghost {
-  background: #fff;
-  color: #2f6bff;
-  border: 1rpx solid #2f6bff;
-  border-radius: 16rpx;
+  background: var(--glass-strong);
+  color: var(--brand);
+  border: 1rpx solid rgba(255, 255, 255, 0.72);
+  border-radius: var(--radius-md);
   font-size: 30rpx;
-  line-height: 86rpx;
   height: 88rpx;
+  box-shadow: 0 6rpx 18rpx rgba(31, 41, 90, 0.08), inset 0 1rpx 0 rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+}
+
+.btn-ghost.button-hover {
+  background: var(--brand-soft);
+  border-color: var(--brand-line);
+  color: var(--brand);
+  opacity: 1;
+  transform: scale(0.99);
 }
 
 .btn-danger {
-  background: #fff;
-  color: #e5484d;
-  border: 1rpx solid #e5484d;
-  border-radius: 16rpx;
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1rpx solid rgba(229, 72, 77, 0.34);
+  border-radius: var(--radius-md);
   font-size: 28rpx;
-  line-height: 72rpx;
+  font-weight: 500;
   height: 76rpx;
+  box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.5);
 }
 
+.btn-danger.button-hover {
+  background: rgba(229, 72, 77, 0.2);
+  color: var(--danger);
+  opacity: 1;
+  transform: scale(0.99);
+}
+
+/* 次级小按钮：玻璃白底，各页可按需覆盖为中性底/红字 */
+.btn-mini {
+  height: 72rpx;
+  font-size: 26rpx;
+  font-weight: 500;
+  background: var(--glass-strong);
+  color: var(--brand);
+  border: 1rpx solid var(--glass-line);
+  border-radius: 14rpx;
+  box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.6);
+}
+
+.btn-mini.button-hover {
+  background: var(--brand-soft);
+  opacity: 1;
+  transform: scale(0.97);
+}
+
+/* ========== 提示条：彩色玻璃 ========== */
 .warn-box {
-  background: #fff8e6;
-  border: 1rpx solid #ffe2a8;
-  color: #a66b00;
-  border-radius: 12rpx;
-  padding: 16rpx 20rpx;
+  background: var(--warn-bg);
+  border: 1rpx solid var(--warn-line);
+  color: var(--warn-text);
+  border-radius: var(--radius-sm);
+  padding: 16rpx 22rpx;
   font-size: 24rpx;
+  line-height: 1.6;
   margin: 16rpx 0;
 }
 
-.error-box {
-  background: #ffecec;
-  border: 1rpx solid #ffc9c9;
-  color: #c92a2a;
-  border-radius: 12rpx;
-  padding: 16rpx 20rpx;
-  font-size: 24rpx;
-  margin: 16rpx 0;
+/* ========== 响应式 ========== */
+/* 平板 / 折叠屏展开：限制阅读宽度并居中，避免卡片被拉得过宽 */
+@media (min-width: 640px) {
+  .page {
+    max-width: 560px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* 窄屏：收紧卡片边距，给双列输入留出更多空间 */
+@media (max-width: 350px) {
+  .card {
+    padding: 24rpx;
+    margin: 16rpx;
+  }
 }

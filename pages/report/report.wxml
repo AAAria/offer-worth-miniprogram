@@ -1,29 +1,65 @@
 <view class="page" wx:if="{{ready}}">
+  <view class="bg-decor">
+    <view class="bg-blob bg-blob--1"></view>
+    <view class="bg-blob bg-blob--2"></view>
+    <view class="bg-blob bg-blob--3"></view>
+  </view>
+
   <!-- 1. 结论卡 -->
   <view class="card conclusion">
-    <view class="conclusion-headline">{{headline}}</view>
+    <view class="conclusion-headline"><text wx:if="{{winnerName}}" class="headline-winner headline-winner--{{winner}}">{{winnerName}}</text><text>{{headlineRest}}</text></view>
     <view class="conclusion-detail">{{detail}}</view>
     <view class="totals">
       <view class="total total--a {{winner === 'A' ? 'total--win' : ''}}">
         <view class="total-name">{{nameA}}</view>
-        <view class="total-score">{{totalAText}}</view>
+        <view class="total-score num">{{totalAText}}</view>
       </view>
       <view class="total-vs">VS</view>
       <view class="total total--b {{winner === 'B' ? 'total--win' : ''}}">
         <view class="total-name">{{nameB}}</view>
-        <view class="total-score">{{totalBText}}</view>
+        <view class="total-score num">{{totalBText}}</view>
       </view>
+    </view>
+    <view class="score-compare">
+      <view class="score-compare-a" style="width: {{totalShareA}}%"></view>
+      <view class="score-compare-b" style="width: {{totalShareB}}%"></view>
     </view>
   </view>
 
   <!-- 2. 雷达图 -->
   <view class="card">
     <view class="card-title">五维雷达图</view>
-    <view class="card-sub">分数越高越好，满分 100；轴标签下方为该维度权重</view>
+    <view class="card-sub">分数越高越好，满分 100；轴标签下方为权重</view>
     <radar labels="{{radarLabels}}" weights="{{radarWeights}}" series="{{radarSeries}}" />
   </view>
 
-  <!-- 3. 时薪表 -->
+  <!-- 3. 五维得分对比 -->
+  <view class="card">
+    <view class="card-title">五维得分对比</view>
+    <view class="card-sub">每维满分 100，蓝色 A、橙色 B；胜出方加粗显示</view>
+    <view class="dim-row" wx:for="{{dims}}" wx:key="key">
+      <view class="row-between dim-head">
+        <text class="dim-name">{{item.label}}</text>
+        <text class="dim-weight num">{{item.weightText}}</text>
+      </view>
+      <view class="dim-line">
+        <text class="dim-tag tag-a">A</text>
+        <view class="dim-track">
+          <view class="dim-fill dim-fill--a {{item.winner === 'A' ? '' : 'dim-fill--off'}}" style="width: {{item.aWidth}}%"></view>
+        </view>
+        <text class="dim-score num {{item.winner === 'A' ? 'dim-score--win-a' : ''}}">{{item.scoreAText}}</text>
+      </view>
+      <view class="dim-line">
+        <text class="dim-tag tag-b">B</text>
+        <view class="dim-track">
+          <view class="dim-fill dim-fill--b {{item.winner === 'B' ? '' : 'dim-fill--off'}}" style="width: {{item.bWidth}}%"></view>
+        </view>
+        <text class="dim-score num {{item.winner === 'B' ? 'dim-score--win-b' : ''}}">{{item.scoreBText}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 4. 时薪表 -->
   <view class="card">
     <view class="card-title">时薪表</view>
     <view class="card-sub">税前口径；胜出方加粗标 ✓，无胜负的科目不标记</view>
@@ -36,49 +72,50 @@
       </view>
       <view class="tr" wx:for="{{rows}}" wx:key="key">
         <text class="td td--label">{{item.label}}</text>
-        <text class="td td--a {{item.better === 'A' ? 'td--win-a' : ''}}">{{item.a}}{{item.better === 'A' ? ' ✓' : ''}}</text>
-        <text class="td td--b {{item.better === 'B' ? 'td--win-b' : ''}}">{{item.b}}{{item.better === 'B' ? ' ✓' : ''}}</text>
-        <text class="td td--diff">{{item.diff}}</text>
+        <text class="td td--a num {{item.better === 'A' ? 'td--win-a' : ''}}">{{item.a}}{{item.better === 'A' ? ' ✓' : ''}}</text>
+        <text class="td td--b num {{item.better === 'B' ? 'td--win-b' : ''}}">{{item.b}}{{item.better === 'B' ? ' ✓' : ''}}</text>
+        <text class="td td--diff num">{{item.diff}}</text>
       </view>
     </view>
   </view>
 
-  <!-- 4. 决定性因素 -->
+  <!-- 5. 决定性因素 -->
   <view class="card">
     <view class="card-title">影响结论最大的因素</view>
     <view class="card-sub">按「得分差 × 权重」计算贡献度</view>
     <view class="driver" wx:for="{{drivers}}" wx:key="key">
       <view class="row-between">
         <text class="driver-label">{{item.label}}</text>
-        <text class="driver-share">贡献 {{item.shareText}}</text>
+        <text class="driver-share num">贡献 {{item.shareText}}</text>
       </view>
       <view class="driver-desc">{{item.desc}}</view>
     </view>
     <view class="muted" wx:if="{{!drivers.length}}">两份 offer 综合分持平，没有决定性因素。</view>
     <view class="flip" wx:for="{{flips}}" wx:key="key">
-      <text class="flip-tag">翻转提示</text>
-      <text class="flip-text">{{item.label}}：{{item.desc}}</text>
+      <view class="flip-tag">翻转提示</view>
+      <view class="flip-text">{{item.label}}：{{item.desc}}</view>
     </view>
   </view>
 
-  <!-- 5. 权重调节 -->
+  <!-- 6. 权重调节 -->
   <view class="card">
     <view class="card-title">权重调节</view>
     <view class="card-sub">拖动即实时重算，权重自动归一化</view>
     <view class="presets">
       <view
         class="preset {{item.active ? 'preset--on' : ''}}"
+        hover-class="preset--hover"
         wx:for="{{presets}}"
         wx:key="key"
         bindtap="onPresetTap"
         data-key="{{item.key}}"
       >{{item.label}}</view>
-      <view class="preset preset--add" bindtap="onSavePreset">+ 存为预设</view>
+      <view class="preset preset--add" hover-class="preset--hover" bindtap="onSavePreset">+ 存为预设</view>
     </view>
     <view class="weight-item" wx:for="{{weightList}}" wx:key="key">
-      <view class="row-between">
+      <view class="row-between weight-head">
         <text class="weight-label">{{item.label}}</text>
-        <text class="weight-percent">{{item.percentText}}</text>
+        <text class="weight-percent num">{{item.percentText}}</text>
       </view>
       <slider
         min="0"
@@ -89,12 +126,13 @@
         bindchanging="onWeightChanging"
         bindchange="onWeightChange"
         activeColor="#2f6bff"
+        backgroundColor="#e9edf5"
         block-size="20"
       />
     </view>
   </view>
 
-  <!-- 6. 操作栏 -->
+  <!-- 7. 操作栏 -->
   <view class="card actions">
     <button class="btn-primary" bindtap="onSave">{{saved ? '已保存到历史' : '保存到历史'}}</button>
     <button class="btn-ghost" open-type="share">分享给朋友</button>
@@ -104,7 +142,7 @@
 
   <view class="policy-note">{{policyNote}}</view>
 
-  <canvas type="2d" id="shareCanvas" class="share-canvas"></canvas>
+  <canvas type="2d" id="shareCanvas" class="share-canvas" style="height: {{shareCanvasHeight}}px"></canvas>
 </view>
 
 <view class="loading" wx:else>正在计算…</view>

@@ -1,13 +1,23 @@
 <view class="page">
+  <view class="bg-decor">
+    <view class="bg-blob bg-blob--1"></view>
+    <view class="bg-blob bg-blob--2"></view>
+    <view class="bg-blob bg-blob--3"></view>
+  </view>
+
   <view class="empty" wx:if="{{!list.length}}">
+    <view class="empty-illus">
+      <view class="empty-bar empty-bar--a"></view>
+      <view class="empty-bar empty-bar--b"></view>
+    </view>
     <view class="empty-title">还没有历史记录</view>
     <view class="empty-sub">生成报告后点「保存到历史」即可在这里查看</view>
   </view>
 
-  <view class="card item" wx:for="{{list}}" wx:key="id">
+  <view class="card item item--{{item.winner}}" wx:for="{{list}}" wx:key="id">
     <view class="row-between">
       <view class="item-title">{{item.title}}</view>
-      <view class="item-date">{{item.dateText}}</view>
+      <view class="item-date num">{{item.dateText}}</view>
     </view>
     <view class="item-summary {{item.winner === 'A' ? 'tag-a' : (item.winner === 'B' ? 'tag-b' : '')}}">{{item.summaryText}}</view>
     <view class="item-actions">

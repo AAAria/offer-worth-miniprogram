@@ -1,6 +1,11 @@
 # ── 微信开发者工具：个人本地配置，不应提交 ──
 project.private.config.json
 
+# ── 本地工具 / 工作区记录，不应提交 ──
+.env
+.env.*
+*.key
+
 # ── 依赖 ──
 node_modules/
 miniprogram_npm/

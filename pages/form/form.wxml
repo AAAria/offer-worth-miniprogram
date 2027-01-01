@@ -1,18 +1,8 @@
 <view class="page">
-  <view class="steps">
-    <view
-      class="step-item {{index + 1 === step ? 'step-item--on' : ''}} {{index + 1 < step ? 'step-item--done' : ''}}"
-      wx:for="{{steps}}"
-      wx:key="*this"
-    >
-      <view class="step-dot">{{index + 1}}</view>
-      <view class="step-name">{{item}}</view>
-    </view>
-  </view>
-
-  <view class="copy-bar" wx:if="{{step === 2}}">
-    <button class="btn-mini" bindtap="onCopyA">复制 Offer A 的内容</button>
-    <view class="muted">两份 offer 多数字段相似，复制后只改差异项</view>
+  <view class="bg-decor">
+    <view class="bg-blob bg-blob--1"></view>
+    <view class="bg-blob bg-blob--2"></view>
+    <view class="bg-blob bg-blob--3"></view>
   </view>
 
   <view class="warn-box" wx:if="{{warnings.length}}">
@@ -20,128 +10,202 @@
   </view>
 
   <view class="card">
-    <view class="group-head" bindtap="toggleGroup" data-group="salary">
+    <view class="group-head" bindtap="toggleGroup" data-group="salary" hover-class="group-head--hover">
       <view class="group-title-wrap">
         <view class="card-title">薪资与公积金</view>
-        <view class="card-sub">税前月薪请勿包含加班费与年终奖</view>
+        <view class="card-sub">税前月薪请勿包含加班费与年度奖金</view>
       </view>
-      <text class="group-arrow">{{openGroups.salary ? '收起' : '展开'}}</text>
+      <view class="group-toggle">
+        <text>{{openGroups.salary ? '收起' : '展开'}}</text>
+        <view class="group-chevron {{openGroups.salary ? 'group-chevron--open' : ''}}"></view>
+      </view>
     </view>
     <view wx:if="{{openGroups.salary}}">
-      <view wx:for="{{salaryFields}}" wx:key="field" id="fld-{{item.field}}">
-        <field
+      <view class="col-head">
+        <view class="col-head-item"><text class="col-pill col-pill--a">Offer A</text></view>
+        <view class="col-head-item col-head-item--b"><text class="col-pill col-pill--b">Offer B</text></view>
+      </view>
+      <view wx:for="{{salaryRows}}" wx:key="field" id="fld-{{item.field}}">
+        <compare-field
           label="{{item.label}}"
           field="{{item.field}}"
           inputType="{{item.inputType}}"
           unit="{{item.unit}}"
           hint="{{item.hint}}"
           placeholder="{{item.placeholder}}"
-          value="{{cur[item.field]}}"
-          error="{{curErrors[item.field]}}"
-          bind:change="onOfferChange"
-          bind:blur="onOfferBlur"
+          valueA="{{item.valueA}}"
+          valueB="{{item.valueB}}"
+          errorA="{{item.errorA}}"
+          errorB="{{item.errorB}}"
+          bind:change="onFieldChange"
+          bind:blur="onFieldBlur"
         />
       </view>
     </view>
   </view>
 
   <view class="card">
-    <view class="group-head" bindtap="toggleGroup" data-group="time">
+    <view class="group-head" bindtap="toggleGroup" data-group="time" hover-class="group-head--hover">
       <view class="group-title-wrap">
         <view class="card-title">工时与通勤</view>
         <view class="card-sub">加班与通勤都会拉低有效时薪</view>
       </view>
-      <text class="group-arrow">{{openGroups.time ? '收起' : '展开'}}</text>
+      <view class="group-toggle">
+        <text>{{openGroups.time ? '收起' : '展开'}}</text>
+        <view class="group-chevron {{openGroups.time ? 'group-chevron--open' : ''}}"></view>
+      </view>
     </view>
     <view wx:if="{{openGroups.time}}">
-      <view wx:for="{{timeFieldsA}}" wx:key="field" id="fld-{{item.field}}">
-        <field
+      <view class="col-head">
+        <view class="col-head-item"><text class="col-pill col-pill--a">Offer A</text></view>
+        <view class="col-head-item col-head-item--b"><text class="col-pill col-pill--b">Offer B</text></view>
+      </view>
+
+      <view wx:for="{{timeRowsA}}" wx:key="field" id="fld-{{item.field}}">
+        <compare-field
           label="{{item.label}}"
           field="{{item.field}}"
           inputType="{{item.inputType}}"
           unit="{{item.unit}}"
           hint="{{item.hint}}"
-          value="{{cur[item.field]}}"
-          error="{{curErrors[item.field]}}"
-          bind:change="onOfferChange"
-          bind:blur="onOfferBlur"
+          placeholder="{{item.placeholder}}"
+          valueA="{{item.valueA}}"
+          valueB="{{item.valueB}}"
+          errorA="{{item.errorA}}"
+          errorB="{{item.errorB}}"
+          bind:change="onFieldChange"
+          bind:blur="onFieldBlur"
         />
       </view>
 
-      <view class="switch-row">
-        <text class="picker-label">是否有加班费</text>
-        <switch checked="{{cur.hasOvertimePay}}" bindchange="onOvertimeSwitch" color="#2f6bff" />
-      </view>
-      <view wx:if="{{cur.hasOvertimePay}}" id="fld-overtimeHourlyRate">
-        <field
-          label="每小时加班费"
-          field="overtimeHourlyRate"
-          inputType="digit"
-          unit="元/时"
-          value="{{cur.overtimeHourlyRate}}"
-          error="{{curErrors.overtimeHourlyRate}}"
-          bind:change="onOfferChange"
-          bind:blur="onOfferBlur"
-        />
+      <view class="option-row">
+        <view class="option-label">是否有加班费</view>
+        <view class="field-cols">
+          <view class="field-col option-col">
+            <switch checked="{{offers[0].hasOvertimePay}}" data-index="0" bindchange="onOvertimeSwitch" color="#2f6bff" />
+          </view>
+          <view class="field-col field-col--b option-col">
+            <switch checked="{{offers[1].hasOvertimePay}}" data-index="1" bindchange="onOvertimeSwitch" color="#ff8a3d" />
+          </view>
+        </view>
       </view>
 
-      <view wx:for="{{timeFieldsB}}" wx:key="field" id="fld-{{item.field}}">
-        <field
+      <view wx:for="{{overtimeRows}}" wx:key="field" id="fld-{{item.field}}">
+        <compare-field
           label="{{item.label}}"
           field="{{item.field}}"
           inputType="{{item.inputType}}"
           unit="{{item.unit}}"
           hint="{{item.hint}}"
-          value="{{cur[item.field]}}"
-          error="{{curErrors[item.field]}}"
-          bind:change="onOfferChange"
-          bind:blur="onOfferBlur"
+          placeholder="{{item.placeholder}}"
+          valueA="{{item.valueA}}"
+          valueB="{{item.valueB}}"
+          errorA="{{item.errorA}}"
+          errorB="{{item.errorB}}"
+          disabledA="{{item.disabledA}}"
+          disabledB="{{item.disabledB}}"
+          bind:change="onFieldChange"
+          bind:blur="onFieldBlur"
+        />
+      </view>
+
+      <view wx:for="{{timeRowsB}}" wx:key="field" id="fld-{{item.field}}">
+        <compare-field
+          label="{{item.label}}"
+          field="{{item.field}}"
+          inputType="{{item.inputType}}"
+          unit="{{item.unit}}"
+          hint="{{item.hint}}"
+          placeholder="{{item.placeholder}}"
+          valueA="{{item.valueA}}"
+          valueB="{{item.valueB}}"
+          errorA="{{item.errorA}}"
+          errorB="{{item.errorB}}"
+          bind:change="onFieldChange"
+          bind:blur="onFieldBlur"
         />
       </view>
     </view>
   </view>
 
   <view class="card">
-    <view class="group-head" bindtap="toggleGroup" data-group="env">
+    <view class="group-head" bindtap="toggleGroup" data-group="env" hover-class="group-head--hover">
       <view class="group-title-wrap">
         <view class="card-title">环境与稳定性</view>
         <view class="card-sub">环境 4 项相乘后映射为「工作环境」得分</view>
       </view>
-      <text class="group-arrow">{{openGroups.env ? '收起' : '展开'}}</text>
+      <view class="group-toggle">
+        <text>{{openGroups.env ? '收起' : '展开'}}</text>
+        <view class="group-chevron {{openGroups.env ? 'group-chevron--open' : ''}}"></view>
+      </view>
     </view>
     <view wx:if="{{openGroups.env}}">
-      <view class="env-item" wx:for="{{envFields}}" wx:key="key" id="fld-{{item.key}}">
-        <view class="row-between">
-          <text class="picker-label">{{item.label}}</text>
-          <text class="env-value">{{envTexts[item.key]}}</text>
-        </view>
-        <slider
-          min="0.8"
-          max="1.2"
-          step="0.1"
-          value="{{cur[item.key]}}"
-          data-field="{{item.key}}"
-          bindchange="onEnvChange"
-          activeColor="#2f6bff"
-          block-size="20"
-        />
+      <view class="col-head">
+        <view class="col-head-item"><text class="col-pill col-pill--a">Offer A</text></view>
+        <view class="col-head-item col-head-item--b"><text class="col-pill col-pill--b">Offer B</text></view>
       </view>
 
-      <view id="fld-employerType">
-        <view class="picker-row">
-          <text class="picker-label">单位性质</text>
-          <picker mode="selector" range="{{employerTypes}}" range-key="label" value="{{employerIndex}}" bindchange="onEmployerChange">
-            <view class="picker-value">{{employerTypes[employerIndex].label}}</view>
-          </picker>
+      <view class="env-row" wx:for="{{envRows}}" wx:key="field" id="fld-{{item.field}}">
+        <view class="field-head">
+          <text class="field-label">{{item.label}}</text>
         </view>
-        <view class="field-error" wx:if="{{curErrors.employerType}}">{{curErrors.employerType}}</view>
+        <view class="field-cols">
+          <view class="field-col">
+            <view class="env-value env-value--a">{{item.textA}}</view>
+            <slider
+              min="0.8"
+              max="1.2"
+              step="0.1"
+              value="{{item.valueA}}"
+              data-field="{{item.field}}"
+              data-index="0"
+              bindchange="onEnvChange"
+              activeColor="#2f6bff"
+              backgroundColor="#e9edf5"
+              block-size="20"
+            />
+            <view class="field-error" wx:if="{{item.errorA}}">{{item.errorA}}</view>
+          </view>
+          <view class="field-col field-col--b">
+            <view class="env-value env-value--b">{{item.textB}}</view>
+            <slider
+              min="0.8"
+              max="1.2"
+              step="0.1"
+              value="{{item.valueB}}"
+              data-field="{{item.field}}"
+              data-index="1"
+              bindchange="onEnvChange"
+              activeColor="#ff8a3d"
+              backgroundColor="#e9edf5"
+              block-size="20"
+            />
+            <view class="field-error" wx:if="{{item.errorB}}">{{item.errorB}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="option-row" id="fld-employerType">
+        <view class="option-label">单位性质</view>
+        <view class="field-cols">
+          <view class="field-col">
+            <picker mode="selector" range="{{employerTypes}}" range-key="label" value="{{employerIndexes[0]}}" data-index="0" bindchange="onEmployerChange">
+              <view class="option-picker">{{employerLabels[0]}} ›</view>
+            </picker>
+            <view class="field-error" wx:if="{{errorsA.employerType}}">{{errorsA.employerType}}</view>
+          </view>
+          <view class="field-col field-col--b">
+            <picker mode="selector" range="{{employerTypes}}" range-key="label" value="{{employerIndexes[1]}}" data-index="1" bindchange="onEmployerChange">
+              <view class="option-picker">{{employerLabels[1]}} ›</view>
+            </picker>
+            <view class="field-error" wx:if="{{errorsB.employerType}}">{{errorsB.employerType}}</view>
+          </view>
+        </view>
       </view>
     </view>
   </view>
 
   <view class="footer-bar">
-    <button class="btn-ghost" wx:if="{{step > 1}}" bindtap="onPrev">上一步</button>
-    <button class="btn-primary" wx:if="{{step < 2}}" bindtap="onNext">下一步</button>
-    <button class="btn-primary" wx:if="{{step === 2}}" bindtap="onSubmit">生成报告</button>
+    <button class="btn-primary" bindtap="onSubmit">生成报告</button>
   </view>
 </view>

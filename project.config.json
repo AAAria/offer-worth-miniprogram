@@ -1,5 +1,5 @@
 {
-  "description": "Offer 对比小程序：并排计算两份工作的真实性价比",
+  "description": "跳槽吗：并排对比两份工作 offer 的真实性价比",
   "packOptions": {
     "ignore": [],
     "include": []
@@ -29,10 +29,17 @@
       "ignore": [],
       "disablePlugins": [],
       "outputPath": ""
-    }
+    },
+    "compileWorklet": false,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "useCompilerPlugins": false,
+    "condition": false
   },
   "compileType": "miniprogram",
   "appid": "wxdd0227a70e9dc16e",
-  "projectname": "offer-compare-miniprogram",
-  "condition": {}
+  "projectname": "tiaocaoma-miniprogram",
+  "condition": {},
+  "simulatorPluginLibVersion": {},
+  "editorSetting": {}
 }

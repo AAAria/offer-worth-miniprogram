@@ -5,10 +5,7 @@
 
 const { EMPLOYER_TYPES, ENV_FIELDS, FUND_RATE } = require('./constants')
 const { workDaysPerYear } = require('./calc')
-
-function isNum(v) {
-  return typeof v === 'number' && Number.isFinite(v)
-}
+const { isNum } = require('./format')
 
 /** 区分「没填」和「填错了」：空值给填写提示，数值越界给范围提示 */
 function requiredNumber(value, emptyMsg, rangeMsg, isValid) {
@@ -25,9 +22,9 @@ function validateOffer(offer) {
 
   set('company', offer.company ? '' : '请填写公司名称')
   set('grossMonthly', requiredNumber(offer.grossMonthly, '请填写税前月薪', '税前月薪需大于 0', v => v > 0))
-  // 年度奖金可选：留空已在 normalizeOffer 中按 0 处理，此处只拦非法值与负数
-  if (!isNum(offer.bonusMonths)) errors.bonusMonths = '请填写有效的年度奖金倍数，没有则留空'
-  else if (offer.bonusMonths < 0) errors.bonusMonths = '年度奖金倍数不能为负'
+  // 年度奖金选填：留空已在 normalizeOffer 中按 0 元处理，此处只拦非法值与负数
+  if (!isNum(offer.annualBonus)) errors.annualBonus = '请填写有效的年度奖金金额，没有则留空'
+  else if (offer.annualBonus < 0) errors.annualBonus = '年度奖金不能为负'
   set('fundRatePercent', requiredNumber(
     offer.fundRatePercent,
     '请填写公积金个人比例',
@@ -36,7 +33,7 @@ function validateOffer(offer) {
   ))
 
   set('workDaysPerWeek', requiredNumber(offer.workDaysPerWeek, '请填写每周工作天数', '每周工作天数需在 1–7 天', v => v >= 1 && v <= 7))
-  set('dailyWorkHours', requiredNumber(offer.dailyWorkHours, '请填写每天常规工时', '每天常规工时不能为负', v => v >= 0))
+  set('dailyWorkHours', requiredNumber(offer.dailyWorkHours, '请填写每天常规工时', '每天常规工时需在 0–24 小时之间', v => v >= 0 && v <= 24))
   set('dailyOvertimeHours', requiredNumber(offer.dailyOvertimeHours, '请填写每天加班小时，没有则填 0', '加班小时不能为负', v => v >= 0))
   if (!errors.dailyWorkHours && !errors.dailyOvertimeHours && offer.dailyWorkHours + offer.dailyOvertimeHours > 24) {
     errors.dailyOvertimeHours = '常规工时 + 加班不能超过 24 小时'
@@ -45,6 +42,11 @@ function validateOffer(offer) {
     set('overtimeHourlyRate', requiredNumber(offer.overtimeHourlyRate, '请填写每小时加班费', '每小时加班费需大于 0', v => v > 0))
   }
   set('dailyCommuteHours', requiredNumber(offer.dailyCommuteHours, '请填写每天通勤小时', '通勤小时需在 0–24 之间', v => v >= 0 && v <= 24))
+  // 一天只有 24 小时：常规工时 + 加班 + 通勤合计不得超过 24 小时
+  if (!errors.dailyWorkHours && !errors.dailyOvertimeHours && !errors.dailyCommuteHours
+    && offer.dailyWorkHours + offer.dailyOvertimeHours + offer.dailyCommuteHours > 24) {
+    errors.dailyCommuteHours = '常规工时 + 加班 + 通勤合计不能超过 24 小时'
+  }
   set('wfhDaysPerWeek', requiredNumber(offer.wfhDaysPerWeek, '请填写每周居家办公天数，没有则填 0', '居家办公天数不能为负', v => v >= 0))
   if (!errors.wfhDaysPerWeek && !errors.workDaysPerWeek && offer.wfhDaysPerWeek > offer.workDaysPerWeek) {
     errors.wfhDaysPerWeek = '居家办公天数不能超过每周工作天数'
@@ -73,7 +75,7 @@ function validateOffer(offer) {
   if (isNum(offer.grossMonthly) && (offer.grossMonthly < 1000 || offer.grossMonthly > 1000000)) {
     warnings.push('税前月薪低于 1000 元或高于 100 万元，请确认单位是「元」而不是「万元」')
   }
-  if (isNum(offer.bonusMonths) && offer.bonusMonths > 24) {
+  if (isNum(offer.annualBonus) && isNum(offer.grossMonthly) && offer.annualBonus > offer.grossMonthly * 24) {
     warnings.push('年度奖金超过 24 个月工资，请确认是否填错')
   }
   if (isNum(offer.dailyCommuteHours) && offer.dailyCommuteHours > 6) {
@@ -117,4 +119,5 @@ function validateAll(offers, weights) {
   }
 }
 
-module.exports = { validateOffer, validateWeights, validateAll }
+// validateWeights 仅被 validateAll 内部使用，不对外导出
+module.exports = { validateOffer, validateAll }

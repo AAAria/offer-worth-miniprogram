@@ -1,62 +1,112 @@
 .page {
-  padding-bottom: 60rpx;
+  padding-bottom: calc(60rpx + env(safe-area-inset-bottom));
 }
 
+/* ===== 空状态 ===== */
 .empty {
+  padding: 140rpx 48rpx;
   text-align: center;
-  padding: 160rpx 48rpx;
+}
+
+.empty-illus {
+  width: 200rpx;
+  margin: 0 auto 32rpx;
+  padding: 30rpx 26rpx;
+  border-radius: 28rpx;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1rpx solid var(--glass-line);
+  box-shadow: 0 12rpx 36rpx rgba(31, 41, 90, 0.12), inset 0 1rpx 0 rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+}
+
+.empty-bar {
+  height: 16rpx;
+  border-radius: 999rpx;
+}
+
+.empty-bar--a {
+  width: 86%;
+  background: #cfe0ff;
+}
+
+.empty-bar--b {
+  width: 58%;
+  margin-top: 16rpx;
+  background: #ffe0cb;
 }
 
 .empty-title {
   font-size: 32rpx;
   font-weight: 600;
-  color: #4a5163;
+  color: var(--text-2);
 }
 
 .empty-sub {
-  font-size: 24rpx;
-  color: #9aa0b0;
   margin-top: 12rpx;
+  font-size: 24rpx;
+  color: var(--text-4);
+  line-height: 1.6;
+}
+
+/* ===== 记录卡片：左侧色条标识胜出方 ===== */
+.item--A {
+  box-shadow: inset 6rpx 0 0 var(--brand), var(--shadow-card);
+}
+
+.item--B {
+  box-shadow: inset 6rpx 0 0 var(--accent), var(--shadow-card);
+}
+
+.item--tie {
+  box-shadow: inset 6rpx 0 0 rgba(31, 41, 90, 0.3), var(--shadow-card);
 }
 
 .item-title {
-  font-size: 30rpx;
-  font-weight: 600;
   flex: 1;
   min-width: 0;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--text);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .item-date {
-  font-size: 22rpx;
-  color: #9aa0b0;
   flex-shrink: 0;
   margin-left: 16rpx;
+  font-size: 22rpx;
+  color: var(--text-4);
 }
 
 .item-summary {
-  font-size: 26rpx;
-  color: #5b6274;
   margin-top: 12rpx;
+  font-size: 26rpx;
+  line-height: 1.5;
 }
 
 .item-actions {
   display: flex;
-  margin-top: 20rpx;
+  margin-top: 24rpx;
 }
 
+/* 覆盖全局 btn-mini：历史页用中性玻璃白底，删除用浅红玻璃底 */
 .btn-mini {
   flex: 1;
   margin-right: 16rpx;
-  height: 64rpx;
-  line-height: 62rpx;
+  height: 68rpx;
   font-size: 24rpx;
-  background: #f6f7fa;
-  color: #4a5163;
-  border-radius: 12rpx;
-  padding: 0;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1rpx solid var(--glass-line);
+  color: var(--text-2);
+}
+
+.btn-mini.button-hover {
+  background: rgba(255, 255, 255, 0.82);
+  opacity: 1;
+  transform: scale(0.97);
 }
 
 .btn-mini:last-child {
@@ -64,9 +114,16 @@
 }
 
 .btn-mini--danger {
-  color: #e5484d;
+  background: var(--danger-soft);
+  border-color: rgba(229, 72, 77, 0.3);
+  color: var(--danger);
+}
+
+.btn-mini--danger.button-hover {
+  background: rgba(229, 72, 77, 0.2);
+  opacity: 1;
 }
 
 .footer {
-  padding: 8rpx 48rpx;
+  padding: 12rpx 48rpx 0;
 }
